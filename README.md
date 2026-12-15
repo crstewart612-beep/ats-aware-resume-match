@@ -1,26 +1,52 @@
-# Ats Aware Resume Match
+# Resume Match (ATS-Aware Resume Match)
 
-Help me build an AI-powered app using Claude. I want you to access all files in https://docs.google.com/spreadsheets/d/1W4GICScdddkc1tHUlaIGCz1bEhg_j8flTTt_32PdSXc/edit?usp=sharing and create an app based on this information. this is to be an app for job seekers, to know what their resume score is based on the selected ATS system, the job description and their resume. the user will select the ATS system and copy in the job description and attache their resume. they a report and score of where they met and where they don't. then a suggested rewrite by asking clearifing questions to see if a rewrite it worth then applying for the job. a new score will be produced and report once a resume rewrite has been completed. it should be interactive, easy to use, soft tones just engaging. ask any questions if anything is unclear
+Resume Match tells a job seeker how their resume will score in the applicant tracking system (ATS) a specific employer uses, before they apply.
 
-This project was built with [Lovable](https://lovable.dev).
+The user picks the employer's ATS, pastes the job description and uploads their resume. The app returns a score, a report of which requirements the resume meets and misses, and a guided rewrite. After the rewrite, it scores the new version so the user can see the change.
 
-**Live app**: https://ats-aware-resume-match.lovable.app
+**Live app:** https://ats-aware-resume-match.lovable.app
 
-## Build with Lovable
+## What it does
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/db085472-3e7b-46a3-bb3b-38f659dbd7e4).
+- **Scores against 17 ATS platforms**, each with its own scoring scale and parsing rules: Workday Recruiting, Oracle Taleo, SAP SuccessFactors, iCIMS, Oracle Recruiting Cloud, Greenhouse, Lever, SmartRecruiters, Jobvite, Ashby, BambooHR, Workable, JazzHR, Breezy HR, Zoho Recruit, Bullhorn and Avature. A "Not sure" option applies universal rules.
+- **Shows a met / missed report** for each requirement in the job description.
+- **Guided rewrite:** asks the user clarifying questions first, so the rewrite uses real experience instead of invented claims.
+- **Before-and-after score** so the user can decide if the job is worth applying for.
+- **Free quick score** worked out in the browser by matching the job description's most repeated terms to the resume. No AI call, so free use costs nothing to run.
+- **Reads PDF and Word resumes** and exports the rewrite as a Word (.docx) file.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## How it works
 
-## Development
+| Piece | Where |
+| --- | --- |
+| Free keyword score (runs in the browser) | `src/lib/quick-score.ts` |
+| AI scoring and rewrite (Google Gemini, server only) | `src/lib/resume-ai.server.ts`, reached through `/api/analyze` and `/api/rewrite` |
+| Output schemas shared by server and UI (zod) | `src/lib/resume-schemas.ts` |
+| ATS rules and scoring scales | `src/data/ats.ts`, `src/lib/ats-rules.server.ts` |
+| Paid access codes, enforced server-side | `src/lib/access.server.ts` |
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+AI results stream to the browser as partial objects, so long reports appear as they are written instead of timing out.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+## Privacy
+
+There are no accounts and no stored resumes. Resumes and reports live only in the browser page while it is open. Paid access uses a one-time code instead of a login.
+
+## Tech stack
+
+TypeScript, React, TanStack Start and Router, Tailwind CSS, Supabase, Vercel AI SDK with Google Gemini, Paddle payments, hosted on Netlify. PDFs are read with pdfjs-dist, Word files with mammoth, and Word exports are built with docx.
+
+## Testing
+
+Automated tests run with Vitest and cover the quick score, resume rules, report output, access codes and app routing.
+
+```bash
+npm install
+npm test        # run the test suite
+npm run dev     # start the app locally
 ```
+
+The AI and payment features need these environment variables (not stored in this repo): `GEMINI_API_KEY` and the Paddle API keys and price IDs.
+
+## Author
+
+Built by Charlene Stewart, business systems analyst. [LinkedIn](https://www.linkedin.com/in/charlene-stewart-5a953b20/)
